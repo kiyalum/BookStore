@@ -1,3 +1,4 @@
+from django.db import transaction
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
@@ -16,33 +17,65 @@ class UserRegisterView(CreateView):
 
 
 class CustomLoginView(LoginView):
+    """Authenticates the user and merges the guest cart from the session with the cart in the database."""
     template_name = 'store/login.html'
     redirect_authenticated_user = True
 
     def form_valid(self, form):
+        """Logs in and moves items from the guest session cart to the UserCart."""
         response = super().form_valid(form)
-        user = self.request.user
-        session_cart = self.request.session.get('cart', {})
-        if session_cart:
-            user_cart, created = UserCart.objects.get_or_create(user=user)
-            for book_id, item_data in session_cart.items():
+        session_cart = self.request.session.get('cart')
+
+        if isinstance(session_cart, dict) and session_cart:
+            valid_book_ids = []
+            for raw_id in session_cart.keys():
                 try:
-                    book = Book.objects.get(id=int(book_id))
-                except Book.DoesNotExist:
+                    valid_book_ids.append(int(raw_id))
+                except (TypeError, ValueError):
                     continue
 
-                guest_quantity = item_data['quantity']
+            books_by_id = {
+                book.id: book
+                for book in Book.objects.filter(id__in=valid_book_ids)
+            }
 
-                if book_id in user_cart.cart_data:
-                    current_quantity = user_cart.cart_data[book_id]['quantity']
-                    new_quantity = current_quantity + guest_quantity
-                    user_cart.cart_data[book_id]['quantity'] = min(new_quantity, book.stock)
-                else:
-                    item_data['quantity'] = min(guest_quantity, book.stock)
-                    user_cart.cart_data[book_id] = item_data
-            user_cart.save()
+            with transaction.atomic():
+                user_cart, _ = UserCart.objects.get_or_create(user=self.request.user)
+                cart_data = user_cart.cart_data if isinstance(user_cart.cart_data, dict) else {}
+
+                for book_id, item_data in session_cart.items():
+                    try:
+                        parsed_id = int(book_id)
+                        guest_quantity = int(item_data.get('quantity', 0))
+                    except (TypeError, ValueError, AttributeError):
+                        continue
+
+                    book = books_by_id.get(parsed_id)
+                    if not book or guest_quantity <= 0:
+                        continue
+
+                    safe_stock = max(0, int(book.stock))
+                    if safe_stock <= 0:
+                        continue
+
+                    str_id = str(parsed_id)
+                    existing_item = cart_data.get(str_id)
+                    if isinstance(existing_item, dict):
+                        current_quantity = int(existing_item.get('quantity', 0))
+                        merged_quantity = min(current_quantity + guest_quantity, safe_stock)
+                        existing_item['quantity'] = merged_quantity
+                        cart_data[str_id] = existing_item
+                    else:
+                        new_item = dict(item_data)
+                        new_item['quantity'] = min(guest_quantity, safe_stock)
+                        cart_data[str_id] = new_item
+
+                user_cart.cart_data = cart_data
+                user_cart.save(update_fields=['cart_data'])
+
             if 'cart' in self.request.session:
                 del self.request.session['cart']
+
         return response
 
 
