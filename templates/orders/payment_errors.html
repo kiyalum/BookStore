@@ -1,10 +1,13 @@
 {% extends "base.html" %}
+
+{% load i18n %}
+
 {% block content %}
 <div class="container mt-5">
-    <h2>Payment error</h2>
+    <h2>{% trans "Payment error" %}</h2>
     <div class="alert alert-danger" role="alert">
         {{ error }}
     </div>
-    <a href="{% url 'store:book_list' %}" class="btn btn-primary">Return to home page</a>
+    <a href="{% url 'store:book_list' %}" class="btn btn-primary">{% trans "Return to home page" %}</a>
 </div>
 {% endblock %}

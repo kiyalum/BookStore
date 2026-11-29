@@ -14,16 +14,25 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
-from django.contrib import admin
 from django.conf import settings
-from django.urls import path, include
+from django.conf.urls.i18n import i18n_patterns
+from django.contrib import admin
+from django.urls import include, path
+# from store import async_views
 
 urlpatterns = [
+    path('i18n/', include('django.conf.urls.i18n')),
+    # path('api/async/stats/', async_views.async_catalog_stats, name='async_catalog_stats'),
+    # path('api/async/books/<int:book_id>/stock/', async_views.async_book_stock, name='async_book_stock'),
+    # path('api/async/search/', async_views.async_book_search, name='async_book_search'),
+]
+
+urlpatterns += i18n_patterns(
     path('admin/', admin.site.urls),
     path('', include('store.urls', namespace='store')),
     path('cart/', include('cart.urls', namespace='cart')),
     path('orders/', include('orders.urls', namespace='orders')),
-]
+)
 
 if settings.DEBUG:
     import debug_toolbar
