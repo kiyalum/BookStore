@@ -1,45 +1,55 @@
 {% extends 'base.html' %}
 
-{% block title %}{{ book.title }} - Bookstore{% endblock %}
+{% load i18n %}
+
+{% block title %}{% blocktranslate with title=book.title %}{{ title }} - Bookstore{% endblocktranslate %}{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-md-8">
         <div class="card shadow-sm border-0 p-4">
             <div class="mb-2">
-                <span class="badge bg-secondary">{{ book.category.name }}</span>
+                <span class="badge bg-secondary">
+                    {% if book.category %}{{ book.category.name }}{% else %}{% trans "Uncategorized" %}{% endif %}
+                </span>
             </div>
             <h1 class="fw-bold text-dark">{{ book.title }}</h1>
-            <h4 class="text-muted mb-4">By {{ book.author }}</h4>
-            
+            <h4 class="text-muted mb-4">
+                {% blocktranslate with author=book.author %}By {{ author }}{% endblocktranslate %}
+            </h4>
+
             <p class="text-secondary fs-5 mb-4">{{ book.description }}</p>
-            
+
             <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
-                <span class="fs-3 fw-bold text-success">{{ book.price }} UAH</span>
+                <span class="fs-3 fw-bold text-success">
+                    {% blocktranslate with price=book.price %}{{ price }} UAH{% endblocktranslate %}
+                </span>
                 {% if book.stock > 0 %}
-                    <span class="badge bg-success fs-6">In stock ({{ book.stock }} available)</span>
+                    <span class="badge bg-success fs-6">
+                        {% blocktranslate with count=book.stock %}In stock ({{ count }} available){% endblocktranslate %}
+                    </span>
                 {% else %}
-                    <span class="badge bg-danger fs-6">Out of stock</span>
+                    <span class="badge bg-danger fs-6">{% trans "Out of stock" %}</span>
                 {% endif %}
             </div>
 
             {% if book.stock > 0 %}
-            <form action="{% url 'cart:cart_add' book.id %}" method="post">
+            <form action="{% url 'cart:cart_add' book.id %}" method="post" class="mb-4">
                 {% csrf_token %}
                 {{ cart_product_form.as_p }}
-                <button type="submit" class="btn btn-primary">Add to cart</button>
+                <button type="submit" class="btn btn-primary">{% trans "Add to cart" %}</button>
             </form>
             {% endif %}
 
             <div class="d-flex justify-content-between">
-                <a href="{% url 'store:book_list' %}" class="btn btn-secondary">Back to Catalog</a>
+                <a href="{% url 'store:book_list' %}" class="btn btn-secondary">{% trans "Back to Catalog" %}</a>
                 <div>
                     {% if user.is_superuser or perms.store.change_book %}
-                        <a href="{% url 'store:book_update' book.id %}" class="btn btn-sm btn-outline-warning">Edit</a>
+                        <a href="{% url 'store:book_update' book.id %}" class="btn btn-sm btn-outline-warning">{% trans "Edit" %}</a>
                     {% endif %}
 
                     {% if user.is_superuser or perms.store.delete_book %}
-                        <a href="{% url 'store:book_delete' book.id %}" class="btn btn-sm btn-outline-danger">Delete</a>
+                        <a href="{% url 'store:book_delete' book.id %}" class="btn btn-sm btn-outline-danger">{% trans "Delete" %}</a>
                     {% endif %}
                 </div>
             </div>

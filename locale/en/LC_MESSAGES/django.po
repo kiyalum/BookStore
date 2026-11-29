@@ -1,0 +1,450 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-29 17:17+0200\n"
+"PO-Revision-Date: 2026-11-29 17:25+0200\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: English <en@li.org>\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: .\BookStore\settings.py:124
+msgid "Український"
+msgstr "Ukrainian"
+
+#: .\BookStore\settings.py:125
+msgid "English"
+msgstr "English"
+
+#: .\store\models.py:9
+msgid "Email Address"
+msgstr "Email Address"
+
+#: .\store\models.py:10
+msgid "Phone Number"
+msgstr "Phone Number"
+
+#: .\store\models.py:11
+msgid "Address"
+msgstr "Address"
+
+#: .\store\models.py:12
+msgid "City"
+msgstr "City"
+
+#: .\store\models.py:13
+msgid "Created at"
+msgstr "Created at"
+
+#: .\store\models.py:19
+msgid "User"
+msgstr "User"
+
+#: .\store\models.py:20
+msgid "Users"
+msgstr "Users"
+
+#: .\store\models.py:35
+msgid "Name"
+msgstr "Name"
+
+#: .\store\models.py:36
+msgid "Slug"
+msgstr "Slug"
+
+#: .\store\models.py:39 .\store\models.py:69
+msgid "Category"
+msgstr "Category"
+
+#: .\store\models.py:40
+msgid "Categories"
+msgstr "Categories"
+
+#: .\store\models.py:59
+msgid "Title"
+msgstr "Title"
+
+#: .\store\models.py:60
+msgid "Author"
+msgstr "Author"
+
+#: .\store\models.py:61
+msgid "Price"
+msgstr "Price"
+
+#: .\store\models.py:62
+msgid "Description"
+msgstr "Description"
+
+#: .\store\models.py:63
+msgid "Stock"
+msgstr "Stock"
+
+#: .\store\models.py:72 .\templates\cart\cart_detail.html:16
+msgid "Book"
+msgstr "Book"
+
+#: .\store\models.py:73
+msgid "Books"
+msgstr "Books"
+
+#: .\templates\cart\cart_detail.html:5
+msgid "Your Shopping Cart - Bookstore"
+msgstr "Your Shopping Cart - Bookstore"
+
+#: .\templates\cart\cart_detail.html:11
+msgid "Your Shopping Cart"
+msgstr "Your Shopping Cart"
+
+#: .\templates\cart\cart_detail.html:17
+msgid "Quantity"
+msgstr "Quantity"
+
+#: .\templates\cart\cart_detail.html:18
+msgid "Remove"
+msgstr "Remove"
+
+#: .\templates\cart\cart_detail.html:19
+msgid "Unit Price"
+msgstr "Unit Price"
+
+#: .\templates\cart\cart_detail.html:20
+msgid "Total Price"
+msgstr "Total Price"
+
+#: .\templates\cart\cart_detail.html:33
+msgid "Update quantity"
+msgstr "Update quantity"
+
+#: .\templates\cart\cart_detail.html:42
+msgid "Remove (1 pcs.)"
+msgstr "Remove (1 pcs.)"
+
+#: .\templates\cart\cart_detail.html:47 .\templates\store\book_detail.html:25
+#: .\templates\store\book_list.html:52
+#, python-format
+msgid "%(price)s UAH"
+msgstr "%(price)s UAH"
+
+#: .\templates\cart\cart_detail.html:50 .\templates\orders\order_create.html:43
+#, python-format
+msgid "%(total)s UAH"
+msgstr "%(total)s UAH"
+
+#: .\templates\cart\cart_detail.html:58
+msgid "Total:"
+msgstr "Total:"
+
+#: .\templates\cart\cart_detail.html:60 .\templates\orders\order_create.html:50
+#, python-format
+msgid "%(total_price)s UAH"
+msgstr "%(total_price)s UAH"
+
+#: .\templates\cart\cart_detail.html:66
+msgid "Continue Shopping"
+msgstr "Continue Shopping"
+
+#: .\templates\cart\cart_detail.html:72
+msgid "Remove All"
+msgstr "Remove All"
+
+#: .\templates\cart\cart_detail.html:76
+msgid "Proceed to Checkout"
+msgstr "Proceed to Checkout"
+
+#: .\templates\cart\cart_detail.html:81
+msgid "Your cart is empty."
+msgstr "Your cart is empty."
+
+#: .\templates\cart\cart_detail.html:82
+msgid "Go to Catalog"
+msgstr "Go to Catalog"
+
+#: .\templates\orders\canceled.html:5
+msgid "Payment Canceled - Bookstore"
+msgstr "Payment Canceled - Bookstore"
+
+#: .\templates\orders\canceled.html:12
+msgid "Payment Canceled"
+msgstr "Payment Canceled"
+
+#: .\templates\orders\canceled.html:13
+msgid "Your payment was canceled. You can try again from your cart."
+msgstr "Your payment was canceled. You can try again from your cart."
+
+#: .\templates\orders\canceled.html:15
+msgid "Back to Cart"
+msgstr "Back to Cart"
+
+#: .\templates\orders\completed.html:5
+msgid "Payment Success - Bookstore"
+msgstr "Payment Success - Bookstore"
+
+#: .\templates\orders\completed.html:12
+msgid "Payment Successful!"
+msgstr "Payment Successful!"
+
+#: .\templates\orders\completed.html:14
+#, python-format
+msgid "Thank you, %(name)s. Your payment has been successfully processed."
+msgstr "Thank you, %(name)s. Your payment has been successfully processed."
+
+#: .\templates\orders\completed.html:18
+#, python-format
+msgid ""
+"Order ID: <b>#%(order_id)s</b>. We have sent a confirmation email to "
+"<b>%(email)s</b>."
+msgstr ""
+"Order ID: <b>#%(order_id)s</b>. We have sent a confirmation email to "
+"<b>%(email)s</b>."
+
+#: .\templates\orders\completed.html:21
+msgid "Return to Catalog"
+msgstr "Return to Catalog"
+
+#: .\templates\orders\order_create.html:5
+msgid "Checkout - Bookstore"
+msgstr "Checkout - Bookstore"
+
+#: .\templates\orders\order_create.html:10
+msgid "Checkout"
+msgstr "Checkout"
+
+#: .\templates\orders\order_create.html:14
+msgid "Billing Information"
+msgstr "Billing Information"
+
+#: .\templates\orders\order_create.html:26
+msgid "Place Order & Pay"
+msgstr "Place Order & Pay"
+
+#: .\templates\orders\order_create.html:32
+msgid "Order Summary"
+msgstr "Order Summary"
+
+#: .\templates\orders\order_create.html:39
+#, python-format
+msgid "Qty: %(qty)s"
+msgstr "Qty: %(qty)s"
+
+#: .\templates\orders\order_create.html:48
+msgid "Total (UAH)"
+msgstr "Total (UAH)"
+
+#: .\templates\orders\payment_errors.html:7
+msgid "Payment error"
+msgstr "Payment error"
+
+#: .\templates\orders\payment_errors.html:11
+msgid "Return to home page"
+msgstr "Return to home page"
+
+#: .\templates\orders\process.html:5
+msgid "Payment - Bookstore"
+msgstr "Payment - Bookstore"
+
+#: .\templates\orders\process.html:11
+msgid "Proceed to Payment"
+msgstr "Proceed to Payment"
+
+#: .\templates\orders\process.html:13
+#, python-format
+msgid "You are about to pay for Order #%(order_id)s"
+msgstr "You are about to pay for Order #%(order_id)s"
+
+#: .\templates\orders\process.html:16
+msgid "Total amount:"
+msgstr "Total amount:"
+
+#: .\templates\orders\process.html:16
+#, python-format
+msgid "%(amount)s UAH"
+msgstr "%(amount)s UAH"
+
+#: .\templates\orders\process.html:21
+msgid "Pay with Stripe"
+msgstr "Pay with Stripe"
+
+#: .\templates\store\book_confirm_delete.html:5
+#: .\templates\store\book_confirm_delete.html:11
+msgid "Delete Book"
+msgstr "Delete Book"
+
+#: .\templates\store\book_confirm_delete.html:13
+#, python-format
+msgid ""
+"Are you sure you want to delete the book <strong>\"%(title)s\"</strong>?"
+msgstr ""
+"Are you sure you want to delete the book <strong>\"%(title)s\"</strong>?"
+
+#: .\templates\store\book_confirm_delete.html:18
+#: .\templates\store\book_form.html:29
+msgid "Cancel"
+msgstr "Cancel"
+
+#: .\templates\store\book_confirm_delete.html:19
+msgid "Yes, Delete"
+msgstr "Yes, Delete"
+
+#: .\templates\store\book_detail.html:5
+#, python-format
+msgid "%(title)s - Bookstore"
+msgstr "%(title)s - Bookstore"
+
+#: .\templates\store\book_detail.html:13 .\templates\store\book_list.html:39
+msgid "Uncategorized"
+msgstr "Uncategorized"
+
+#: .\templates\store\book_detail.html:18 .\templates\store\book_list.html:44
+#, python-format
+msgid "By %(author)s"
+msgstr "By %(author)s"
+
+#: .\templates\store\book_detail.html:29
+#, python-format
+msgid "In stock (%(count)s available)"
+msgstr "In stock (%(count)s available)"
+
+#: .\templates\store\book_detail.html:32 .\templates\store\book_list.html:60
+msgid "Out of stock"
+msgstr "Out of stock"
+
+#: .\templates\store\book_detail.html:40
+msgid "Add to cart"
+msgstr "Add to cart"
+
+#: .\templates\store\book_detail.html:45
+msgid "Back to Catalog"
+msgstr "Back to Catalog"
+
+#: .\templates\store\book_detail.html:48 .\templates\store\book_list.html:78
+msgid "Edit"
+msgstr "Edit"
+
+#: .\templates\store\book_detail.html:52 .\templates\store\book_list.html:81
+msgid "Delete"
+msgstr "Delete"
+
+#: .\templates\store\book_form.html:5 .\templates\store\book_form.html:11
+msgid "Edit Book"
+msgstr "Edit Book"
+
+#: .\templates\store\book_form.html:5 .\templates\store\book_form.html:11
+msgid "Add New Book"
+msgstr "Add New Book"
+
+#: .\templates\store\book_form.html:5
+msgid "Bookstore"
+msgstr "Bookstore"
+
+#: .\templates\store\book_form.html:30
+msgid "Save Book"
+msgstr "Save Book"
+
+#: .\templates\store\book_list.html:5
+msgid "Bookstore - Catalog"
+msgstr "Bookstore - Catalog"
+
+#: .\templates\store\book_list.html:9
+msgid "Book Catalog"
+msgstr "Book Catalog"
+
+#: .\templates\store\book_list.html:10
+msgid "Explore our collection of available books."
+msgstr "Explore our collection of available books."
+
+#: .\templates\store\book_list.html:15
+msgid "Search by title..."
+msgstr "Search by title..."
+
+#: .\templates\store\book_list.html:19
+msgid "All Categories"
+msgstr "All Categories"
+
+#: .\templates\store\book_list.html:28
+msgid "Filter"
+msgstr "Filter"
+
+#: .\templates\store\book_list.html:57
+#, python-format
+msgid "In stock (%(count)s)"
+msgstr "In stock (%(count)s)"
+
+#: .\templates\store\book_list.html:65
+msgid "Details"
+msgstr "Details"
+
+#: .\templates\store\book_list.html:70
+msgid "Add to Cart"
+msgstr "Add to Cart"
+
+#: .\templates\store\book_list.html:91
+msgid "No books available at the moment."
+msgstr "No books available at the moment."
+
+#: .\templates\store\book_list.html:102
+msgid "Previous"
+msgstr "Previous"
+
+#: .\templates\store\book_list.html:108
+#, python-format
+msgid "Page %(current)s of %(total)s"
+msgstr "Page %(current)s of %(total)s"
+
+#: .\templates\store\book_list.html:114
+msgid "Next"
+msgstr "Next"
+
+#: .\templates\store\login.html:5
+msgid "Login - Online Bookstore"
+msgstr "Login - Online Bookstore"
+
+#: .\templates\store\login.html:11
+msgid "Sign In"
+msgstr "Sign In"
+
+#: .\templates\store\login.html:15
+msgid "Your username and password didn't match. Please try again."
+msgstr "Your username and password didn't match. Please try again."
+
+#: .\templates\store\login.html:36
+msgid "Login"
+msgstr "Login"
+
+#: .\templates\store\login.html:42
+msgid "Don't have an account?"
+msgstr "Don't have an account?"
+
+#: .\templates\store\login.html:43
+msgid "Register here"
+msgstr "Register here"
+
+#: .\templates\store\register.html:5
+msgid "Register - Online Bookstore"
+msgstr "Register - Online Bookstore"
+
+#: .\templates\store\register.html:11
+msgid "Create an Account"
+msgstr "Create an Account"
+
+#: .\templates\store\register.html:32
+msgid "Register"
+msgstr "Register"
+
+#: .\templates\store\register.html:38
+msgid "Already have an account?"
+msgstr "Already have an account?"
+
+#: .\templates\store\register.html:39
+msgid "Sign in"
+msgstr "Sign in"

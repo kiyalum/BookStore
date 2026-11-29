@@ -43,7 +43,7 @@ def order_create(request):
                 with transaction.atomic():
                     order = form.save(commit=False)
                     if request.user.is_authenticated:
-                        order.user = request.user
+                        order.customer = request.user
                     order.save()
                     line_items = []
                     for item in cart:
