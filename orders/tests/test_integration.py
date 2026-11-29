@@ -18,7 +18,7 @@ def test_integration_create_order_from_cart(client, book):
         "city": "Kyiv",
     }
     resp = client.post(reverse("orders:order_create"), data=payload)
-    assert resp.status_code in (200, 302)
+    assert resp.status_code == 303
     assert Order.objects.filter(email="olena@example.com").exists()
 
 

@@ -1,3 +1,4 @@
+from decimal import Decimal
 import stripe
 from django.conf import settings
 from django.db import transaction
@@ -14,7 +15,26 @@ from .models import Order, OrderItem
 stripe.api_key = settings.STRIPE_SECRET_KEY
 
 
+def _build_stripe_line_items(items):
+    """Forms a list of line_items for Stripe Checkout in kopecks (UAH)."""
+    line_items = []
+    for item in items:
+        unit_amount = int((item['price'] * Decimal('100')).quantize(Decimal('1')))
+        line_items.append({
+            'price_data': {
+                'currency': 'UAH',
+                'product_data': {
+                    'name': item['book'].title,
+                },
+                'unit_amount': unit_amount,
+            },
+            'quantity': item['quantity'],
+        })
+    return line_items
+
+
 def order_create(request):
+    """Checks cart and stock levels, creates order, and launches Stripe Checkout."""
     cart = Cart(request)
 
     if not cart:
@@ -27,7 +47,10 @@ def order_create(request):
 
         if cart_quantity > book.stock:
             if book.stock == 0:
-                messages.error(request, f"Unfortunately, the book '{book.title}' is sold out and no longer available.")
+                messages.error(
+                    request,
+                    f"Unfortunately, the book '{book.title}' is sold out and no longer available."
+                )
             else:
                 messages.error(
                     request,
@@ -40,39 +63,42 @@ def order_create(request):
         form = OrderCreateForm(request.POST)
         if form.is_valid():
             try:
+                items_snapshot = list(cart)
                 with transaction.atomic():
                     order = form.save(commit=False)
                     if request.user.is_authenticated:
                         order.customer = request.user
                     order.save()
-                    line_items = []
-                    for item in cart:
-                        book = item['book']
-                        quantity = item['quantity']
-                        OrderItem.objects.create(
+
+                    OrderItem.objects.bulk_create(
+                        OrderItem(
                             order=order,
-                            book=book,
+                            book=item['book'],
                             price=item['price'],
-                            quantity=quantity
+                            quantity=item['quantity'],
                         )
-                        line_items.append({
-                            'price_data': {
-                                'currency': 'UAH',
-                                'product_data': {
-                                    'name': book.title,
-                                },
-                                'unit_amount': int(item['price'] * 100),
-                            },
-                            'quantity': quantity,
-                        })
-                    request.session['order_id'] = order.id
-                    checkout_session = stripe.checkout.Session.create(
-                        line_items=line_items,
-                        mode='payment',
-                        success_url=request.build_absolute_uri(reverse('orders:payment_completed', args=[order.id])),
-                        cancel_url=request.build_absolute_uri(reverse('orders:payment_canceled', args=[order.id])),
+                        for item in items_snapshot
                     )
-                return redirect(checkout_session.url, code=303)
+
+                line_items = _build_stripe_line_items(items_snapshot)
+                checkout_session = stripe.checkout.Session.create(
+                    line_items=line_items,
+                    mode='payment',
+                    client_reference_id=order.id,
+                    success_url=request.build_absolute_uri(
+                        reverse('orders:payment_completed', args=[order.id])
+                    ),
+                    cancel_url=request.build_absolute_uri(
+                        reverse('orders:payment_canceled', args=[order.id])
+                    ),
+                )
+                order.stripe_id = checkout_session.id
+                order.save(update_fields=['stripe_id'])
+                request.session['order_id'] = order.id
+
+                response = redirect(checkout_session.url)
+                response.status_code = 303
+                return response
             except Exception as ex:
                 messages.error(request, f"An error occurred while creating the order: {ex}")
                 return redirect('cart:cart_detail')
@@ -83,7 +109,6 @@ def order_create(request):
                 'first_name': getattr(request.user, 'first_name', ''),
                 'last_name': getattr(request.user, 'last_name', ''),
                 'email': getattr(request.user, 'email', ''),
-                'phone': getattr(request.user, 'phone', ''),
                 'address': getattr(request.user, 'address', ''),
                 'city': getattr(request.user, 'city', ''),
             }
@@ -92,38 +117,51 @@ def order_create(request):
     return render(request, 'orders/order_create.html', {'cart': cart, 'form': form})
 
 
+def _build_stripe_line_items_from_order(order):
+    """Generates a list of line_items for Stripe Checkout based on order items."""
+    line_items = []
+    for item in order.items.select_related('book'):
+        unit_amount = int((item.price * Decimal('100')).quantize(Decimal('1')))
+        line_items.append({
+            'price_data': {
+                'unit_amount': unit_amount,
+                'currency': 'UAH',
+                'product_data': {
+                    'name': item.book.title,
+                },
+            },
+            'quantity': item.quantity,
+        })
+    return line_items
+
+
 def payment_process(request, order_id):
-    """Create session for paid in Stripe Checkout"""
+    """Creates a Stripe Checkout payment session for the existing order `order_id`."""
     order = get_object_or_404(Order, id=order_id)
+
+    if order.paid:
+        messages.info(request, f"Order #{order.id} has already been paid.")
+        return redirect('orders:payment_completed', order_id=order.id)
+
     if request.method == 'POST':
         success_url = request.build_absolute_uri(reverse("orders:payment_completed", args=[order.id]))
         cancel_url = request.build_absolute_uri(reverse("orders:payment_canceled", args=[order.id]))
 
         session_data = {
-            'line_items': [],
+            'line_items': _build_stripe_line_items_from_order(order),
             'mode': 'payment',
             'client_reference_id': order.id,
             'success_url': success_url,
             'cancel_url': cancel_url,
         }
 
-        for item in order.items.all():
-            session_data['line_items'].append({
-                'price_data': {
-                    'unit_amount': int(item.price * 100),
-                    'currency': "UAH",
-                    'product_data': {
-                        'name': item.book.title,
-                    },
-                },
-                'quantity': item.quantity,
-            })
-
         try:
             session = stripe.checkout.Session.create(**session_data)
             order.stripe_id = session.id
-            order.save()
-            return redirect(session.url, code=303)
+            order.save(update_fields=['stripe_id'])
+            response = redirect(session.url)
+            response.status_code = 303
+            return response
         except Exception as ex:
             return render(request, 'orders/payment_errors.html', {'error': str(ex)})
 
