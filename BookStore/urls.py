@@ -18,13 +18,14 @@ from django.conf import settings
 from django.conf.urls.i18n import i18n_patterns
 from django.contrib import admin
 from django.urls import include, path
-# from store import async_views
+from store import async_views
 
 urlpatterns = [
     path('i18n/', include('django.conf.urls.i18n')),
-    # path('api/async/stats/', async_views.async_catalog_stats, name='async_catalog_stats'),
-    # path('api/async/books/<int:book_id>/stock/', async_views.async_book_stock, name='async_book_stock'),
-    # path('api/async/search/', async_views.async_book_search, name='async_book_search'),
+    path('api/', include(('api.urls', 'api'), namespace='api')),
+    path('api/async/stats/', async_views.async_catalog_stats, name='async_catalog_stats'),
+    path('api/async/books/<int:book_id>/stock/', async_views.async_book_stock, name='async_book_stock'),
+    path('api/async/search/', async_views.async_book_search, name='async_book_search'),
 ]
 
 urlpatterns += i18n_patterns(
