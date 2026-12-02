@@ -99,14 +99,11 @@ class Cart:
             self.save()
 
     def __len__(self):
-        """Counts the total number of items in the cart, considering only existing active books."""
-        book_ids = self.cart.keys()
-        active_books = Book.objects.filter(id__in=book_ids, is_active=True)
-        active_ids = {str(book.id) for book in active_books}
+        """Counts the total number of items in the cart without an extra DB query."""
         return sum(
-            item['quantity']
-            for book_id, item in self.cart.items()
-            if book_id in active_ids
+            int(item.get('quantity', 0))
+            for item in self.cart.values()
+            if isinstance(item, dict)
         )
 
     def get_total_price(self):

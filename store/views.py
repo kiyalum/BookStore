@@ -1,3 +1,8 @@
+from django.conf import settings
+from django.core.cache import cache
+from django.http import Http404
+from django.utils.translation import get_language
+from .cache_utils import get_book_detail_cache_key, get_book_list_version
 from django.db import transaction
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
@@ -118,6 +123,17 @@ class BookDetailView(DetailView):
     model = Book
     template_name = "store/book_detail.html"
     context_object_name = "book"
+
+    def get_object(self, queryset=None):
+        book_id = self.kwargs.get(self.pk_url_kwarg)
+        book = (
+            Book.objects.select_related('category')
+            .filter(pk=book_id, is_active=True)
+            .first()
+        )
+        if book is None:
+            raise Http404("Book not found")
+        return book
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
