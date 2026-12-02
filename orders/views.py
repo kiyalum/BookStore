@@ -11,6 +11,7 @@ from django.core.mail import send_mail
 from cart.cart import Cart
 from .forms import OrderCreateForm
 from .models import Order, OrderItem
+from .tasks import send_order_confirmation_email_task
 
 stripe.api_key = settings.STRIPE_SECRET_KEY
 
@@ -180,14 +181,7 @@ def payment_completed(request, order_id):
                 book = item.book
                 book.stock = max(0, book.stock - item.quantity)
                 book.save()
-
-        send_mail(
-            subject=f'Order #{order.id} Successful',
-            message=f'Hi {order.first_name},\n\nThank you for your purchase! Your order ID is {order.id}.',
-            from_email=getattr(settings, 'DEFAULT_FROM_EMAIL', 'noreply@store.com'),
-            recipient_list=[order.email],
-            fail_silently=True,
-        )
+            transaction.on_commit(lambda: send_order_confirmation_email_task.delay(order.id))
 
     Cart(request).clear()
     return render(request, 'orders/completed.html', {'order': order})
@@ -225,13 +219,7 @@ def payment_webhook(request):
                         order.paid = True
                         order.status = 'paid'
                         order.save(update_fields=['paid', 'status'])
-                        send_mail(
-                            subject=f'Order #{order.id} Successful',
-                            message=f'Hi {order.first_name},\n\nThank you for your purchase! Your order ID is {order.id}.',
-                            from_email=getattr(settings, 'DEFAULT_FROM_EMAIL', 'noreply@store.com'),
-                            recipient_list=[order.email],
-                            fail_silently=True,
-                        )
+                        send_order_confirmation_email_task.delay(order.id)
                 except Order.DoesNotExist:
                     return HttpResponse(status=404)
 

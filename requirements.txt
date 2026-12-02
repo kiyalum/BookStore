@@ -1,5 +1,5 @@
 # Core & Database
-Django>=6.1,<6.2
+Django>=5.2,<5.3
 asgiref>=3.8.1
 psycopg[binary]>=3.2.0
 python-dotenv>=1.0.1
@@ -31,3 +31,10 @@ pytest-cov>=6.0.0
 pytest-mock>=3.14.0
 factory-boy>=3.3.1
 pytest-factoryboy>=2.7.0
+
+# Celery & Periodic Tasks
+celery>=5.4.0
+django-celery-beat>=2.7.0
+
+# Monitoring
+sentry-sdk[django,celery]>=2.19.0
