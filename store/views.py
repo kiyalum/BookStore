@@ -1,17 +1,19 @@
-from django.conf import settings
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from django.contrib.auth.views import LoginView, LogoutView
 from django.core.cache import cache
-from django.http import Http404
-from django.utils.translation import get_language
-from .cache_utils import get_book_detail_cache_key, get_book_list_version
-from django.db import transaction
+from django.db import connections, transaction
+from django.db.utils import OperationalError
+from django.http import Http404, JsonResponse
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
-from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
-from django.contrib.auth.views import LoginView, LogoutView
-from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
-from .models import Book, Category, UserCart
-from .forms import BookForm, UserRegistrationForm
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_GET
+from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
+
 from cart.forms import CartAddBookForm
+
+from .forms import BookForm, UserRegistrationForm
+from .models import Book, Category, UserCart
 
 
 
@@ -181,3 +183,33 @@ class BookDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
                 category.delete()
 
         return redirect(self.success_url)
+
+
+@never_cache
+@require_GET
+def health_check(request):
+    status = {"status": "ok", "database": "ok", "cache": "ok"}
+    http_status = 200
+
+    try:
+        with connections["default"].cursor() as cursor:
+            cursor.execute("SELECT 1;")
+            cursor.fetchone()
+    except OperationalError as exc:
+        status["database"] = f"error: {exc}"
+        status["status"] = "degraded"
+        http_status = 503
+
+    try:
+        cache.set("healthcheck_probe", "1", timeout=5)
+        if cache.get("healthcheck_probe") != "1":
+            status["cache"] = "error: read/write mismatch"
+            if status["status"] == "ok":
+                status["status"] = "degraded"
+    except Exception as exc:
+        status["cache"] = f"error: {exc}"
+        if status["status"] == "ok":
+            status["status"] = "degraded"
+
+    return JsonResponse(status, status=http_status)
+
