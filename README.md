@@ -1,5 +1,9 @@
 # Книжковий магазин (Bookstore)
 
+[![Django CI/CD](https://github.com/kiyalum/BookStore/actions/workflows/django.yml/badge.svg)](https://github.com/kiyalum/BookStore/actions/workflows/django.yml)
+[![codecov](https://codecov.io/gh/kiyalum/BookStore/branch/main/graph/badge.svg)](https://codecov.io/gh/kiyalum/BookStore)
+[![Docker Pulls](https://img.shields.io/docker/pulls/<DOCKERHUB_USERNAME>/bookstore)](https://hub.docker.com/r/<DOCKERHUB_USERNAME>/bookstore)
+
 Вебзастосунок інтернет-магазину книг на **Django**, з каталогом книг, кошиком покупок, оформленням замовлень та оплатою через **Stripe Checkout**.
 
 ## Основний функціонал
